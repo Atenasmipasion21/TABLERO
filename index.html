@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Marcador TV - LPF (Talleres vs Platense)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --azul-talleres: #003399; 
+            --marron-platense: #5D3A1A; 
+            --oro-lpf: #fbc02d; 
+            --blanco: #ffffff;
+            --negro-tech: #111111;
+        }
+
+        body { 
+            margin: 0; 
+            background: transparent; 
+            font-family: 'Roboto', sans-serif; 
+            overflow: hidden; 
+            width: 1920px; 
+            height: 1080px; 
+        }
+        
+        .wrapper { 
+            position: absolute; 
+            top: 40px; 
+            left: 50px; 
+            display: flex; 
+            flex-direction: column; 
+            width: 850px; 
+        }
+
+        .header-lpf { 
+            background: #000; 
+            color: #fff; 
+            padding: 8px 20px; 
+            font-size: 14px; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            border-bottom: 3px solid var(--oro-lpf); 
+            border-radius: 4px 4px 0 0; 
+            width: fit-content;
+            letter-spacing: 1px;
+        }
+
+        .scoreboard { 
+            display: flex; 
+            background: white; 
+            height: 70px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            z-index: 10; 
+            position: relative; 
+            overflow: hidden;
+            border-radius: 0 0 4px 4px;
+        }
+        
+        .team { 
+            flex: 1; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; /* Centrado de texto */
+            padding: 0 15px; 
+            font-size: 22px; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            position: relative;
+        }
+
+        /* Lado Izquierdo: Talleres */
+        .local { 
+            background: linear-gradient(90deg, var(--azul-talleres), #001a4d); 
+            color: var(--blanco); 
+        }
+
+        /* Lado Derecho: Platense */
+        .visitante { 
+            background: linear-gradient(90deg, var(--marron-platense), #3d2611); 
+            color: var(--blanco); 
+        }
+
+        .score-box { 
+            width: 70px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 40px; 
+            font-weight: 900; 
+            background: #fff; 
+            color: #000; 
+            z-index: 11;
+        }
+        
+        .timer-box { 
+            width: 130px; 
+            background: var(--negro-tech); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            border-bottom: 4px solid var(--oro-lpf); 
+        }
+
+        .clock { 
+            font-family: 'Orbitron', sans-serif; 
+            color: white; 
+            font-size: 24px; 
+        }
+
+        .overtime { color: #ff3333 !important; text-shadow: 0 0 8px rgba(255,0,0,0.6); }
+
+        .period { 
+            color: var(--oro-lpf); 
+            font-size: 12px; 
+            font-weight: 900; 
+            margin-bottom: -2px;
+        }
+
+        /* Contenedores de tarjetas rojas posicionados en los extremos */
+        .red-cards { 
+            display: flex; 
+            gap: 4px; 
+            position: absolute;
+        }
+        #reds-l { left: 15px; }
+        #reds-v { right: 15px; }
+
+        .card { 
+            width: 10px; 
+            height: 15px; 
+            background: #ff0000; 
+            border: 1px solid white; 
+        }
+
+        /* Banner de GOL */
+        #goal-banner { 
+            position: absolute; 
+            top: 100%; 
+            left: 0; 
+            width: 100%; 
+            height: 0; 
+            background: #000; 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 28px; 
+            font-weight: 900; 
+            transition: 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28); 
+            z-index: 5; 
+            overflow: hidden; 
+            border-radius: 0 0 8px 8px; 
+        }
+
+        .active-goal { height: 55px !important; border-top: 2px solid rgba(255,255,255,0.2); }
+
+        .glow-l { animation: gL 1.5s infinite alternate; }
+        .glow-v { animation: gV 1.5s infinite alternate; }
+        @keyframes gL { from { box-shadow: 0 0 10px var(--azul-talleres); } to { box-shadow: 0 0 40px var(--azul-talleres); } }
+        @keyframes gV { from { box-shadow: 0 0 10px var(--marron-platense); } to { box-shadow: 0 0 40px var(--marron-platense); } }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="header-lpf">LIGA PROFESIONAL DE FÚTBOL - FECHA 3</div>
+        
+        <div id="main-board" class="scoreboard">
+            <div class="team local">
+                <div id="reds-l" class="red-cards"></div>
+                <span>Talleres de Cba</span>
+            </div>
+            
+            <div id="score-l" class="score-box">0</div>
+            
+            <div class="timer-box">
+                <div id="period-display" class="period">1T</div>
+                <div id="clock-display" class="clock">00:00</div>
+            </div>
+            
+            <div id="score-v" class="score-box">0</div>
+            
+            <div class="team visitante">
+                <span>Platense</span>
+                <div id="reds-v" class="red-cards"></div>
+            </div>
+        </div>
+
+        <div id="goal-banner">¡GOL!</div>
+    </div>
+
+    <script>
+        window.addEventListener('storage', (e) => {
+            if (e.key !== 'matchData') return;
+            const data = JSON.parse(e.newValue);
+            if (!data) return;
+
+            document.getElementById('score-l').innerText = data.scoreL;
+            document.getElementById('score-v').innerText = data.scoreV;
+            document.getElementById('clock-display').innerText = data.time;
+            document.getElementById('period-display').innerText = data.period;
+            
+            const minutes = parseInt(data.time.split(':')[0]);
+            if(minutes >= 45) {
+                document.getElementById('clock-display').classList.add('overtime');
+            } else {
+                document.getElementById('clock-display').classList.remove('overtime');
+            }
+
+            ['l', 'v'].forEach(side => {
+                const container = document.getElementById(`reds-${side}`);
+                container.innerHTML = '';
+                const count = side === 'l' ? data.redsL : data.redsV;
+                for(let i=0; i < count; i++) {
+                    let d = document.createElement('div'); 
+                    d.className = 'card'; 
+                    container.appendChild(d);
+                }
+            });
+
+            if(data.lastGoalTeam) {
+                const banner = document.getElementById('goal-banner');
+                const board = document.getElementById('main-board');
+                const isLocal = data.lastGoalSide === 'l';
+                const glowClass = isLocal ? 'glow-l' : 'glow-v';
+                
+                banner.innerText = `¡GOL DE ${data.lastGoalTeam}!`;
+                banner.style.background = isLocal ? '#003399' : '#5D3A1A';
+                banner.style.color = '#ffffff';
+                
+                banner.classList.add('active-goal');
+                board.classList.add(glowClass);
+                
+                setTimeout(() => {
+                    banner.classList.remove('active-goal');
+                    board.classList.remove(glowClass);
+                    
+                    let currentData = JSON.parse(localStorage.getItem('matchData'));
+                    currentData.lastGoalTeam = null;
+                    localStorage.setItem('matchData', JSON.stringify(currentData));
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>
