@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control Remoto LPF</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: white; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .panel { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; width: 100%; max-width: 800px; }
+        .group { border: 2px solid #444; padding: 20px; border-radius: 10px; text-align: center; background: #222; }
+        button { width: 100%; padding: 15px; margin: 5px 0; font-weight: bold; cursor: pointer; border-radius: 5px; border: none; }
+        .btn-goal { background: #27ae60; color: white; font-size: 18px; }
+        .btn-red { background: #c0392b; color: white; }
+        .btn-time { background: #f39c12; color: white; }
+        #display-time { font-size: 40px; margin: 10px 0; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>🎮 CONTROL REMOTO MARCADOR</h1>
+    <div class="panel">
+        <div class="group">
+            <h3>TALLERES</h3>
+            <button class="btn-goal" onclick="goal('l', 'TALLERES')">⚽ GOL</button>
+            <button class="btn-red" onclick="red('L', 1)">+ ROJA</button>
+            <button onclick="red('L', -1)">- ROJA</button>
+            <button onclick="score('L', -1)">Quitar Gol</button>
+        </div>
+        <div class="group">
+            <h3>RELOJ</h3>
+            <div id="display-time">00:00</div>
+            <button id="btn-play" class="btn-time" onclick="toggle()">INICIAR</button>
+            <button onclick="period('1T')">1T</button>
+            <button onclick="period('2T')">2T</button>
+            <button onclick="reset()" style="background:red">RESET TOTAL</button>
+        </div>
+        <div class="group">
+            <h3>PLATENSE</h3>
+            <button class="btn-goal" onclick="goal('v', 'PLATENSE')">⚽ GOL</button>
+            <button class="btn-red" onclick="red('V', 1)">+ ROJA</button>
+            <button onclick="red('V', -1)">- ROJA</button>
+            <button onclick="score('V', -1)">Quitar Gol</button>
+        </div>
+    </div>
+
+    <script>
+        let data = { scoreL:0, scoreV:0, redsL:0, redsV:0, time:"00:00", period:"1T", lastGoalTeam:null, lastGoalSide:null };
+        let seg = 0, run = false, timer;
+
+        function sync() { 
+            localStorage.setItem('matchData', JSON.stringify(data));
+            document.getElementById('display-time').innerText = data.time;
+        }
+
+        function goal(side, name) { 
+            if(side==='l') data.scoreL++; else data.scoreV++;
+            data.lastGoalTeam = name; data.lastGoalSide = side;
+            sync();
+        }
+
+        function score(s, v) { side === 'L' ? data.scoreL += v : data.scoreV += v; sync(); }
+        function red(s, v) { data[`reds${s}`] = Math.max(0, data[`reds${s}`] + v); sync(); }
+        function period(p) { data.period = p; sync(); }
+
+        function toggle() {
+            run = !run;
+            document.getElementById('btn-play').innerText = run ? "PAUSAR" : "REANUDAR";
+            if(run) {
+                timer = setInterval(() => {
+                    seg++;
+                    let m = Math.floor(seg/60), s = seg%60;
+                    data.time = `${m<10?'0'+m:m}:${s<10?'0'+s:s}`;
+                    sync();
+                }, 1000);
+            } else clearInterval(timer);
+        }
+
+        function reset() { localStorage.clear(); location.reload(); }
+        sync();
+    </script>
+</body>
+</html>
